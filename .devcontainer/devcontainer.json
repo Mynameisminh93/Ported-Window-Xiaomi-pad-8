@@ -1,0 +1,5 @@
+{
+  "name": "Kali Linux",
+  "image": "kalilinux/kali-rolling",
+  "remoteUser": "root"
+}
