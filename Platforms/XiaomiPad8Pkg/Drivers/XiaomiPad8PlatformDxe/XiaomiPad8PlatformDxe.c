@@ -24,7 +24,6 @@ XiaomiPad8PlatformDxeEntry (
   UINTN                            Count;
   UINTN                            Index;
   EFI_GCD_MEMORY_SPACE_DESCRIPTOR  *Map;
-  VOID                             *VariableArch;
   UINT64                           Total;
 
   DEBUG ((DEBUG_INFO, "XiaomiPad8PlatformDxe: %a\n", XIAOMI_PAD8_SOC_NAME));
