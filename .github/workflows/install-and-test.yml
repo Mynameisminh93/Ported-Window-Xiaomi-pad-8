@@ -1,53 +1,33 @@
-# Builds the Xiaomi Pad 8 UEFI tree and runs the QEMU smoke test.
-# If the upload zip is still present, unpack it first. GITHUB_TOKEN cannot
-# create or update files under .github/workflows, so those files are left as-is.
-name: install-project-and-test
+# Build the Xiaomi Pad 8 UEFI project and run its QEMU smoke test.
+# The workflow never modifies repository contents or other workflow files.
+name: Xiaomi Pad 8 UEFI CI
 
 on:
   push:
     paths:
-      - 'xiaomi-pad8-woa-fixed.zip'
-      - '.github/workflows/install-and-test.yml'
       - 'Platforms/**'
       - 'scripts/**'
+      - 'devices/**'
+      - '.github/workflows/install-and-test.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  install-and-test:
+  build-and-test:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Check out project
+        uses: actions/checkout@v4
 
-      - name: Extract project and replace old repository contents
-        shell: bash
+      - name: Verify project files
         run: |
-          set -euo pipefail
-          if [ ! -f xiaomi-pad8-woa-fixed.zip ]; then
-            echo "Archive already unpacked; building the tree on main."
-            exit 0
-          fi
-          mkdir -p /tmp/pad8-upload
-          unzip -q xiaomi-pad8-woa-fixed.zip -d /tmp/pad8-upload
-          test -f /tmp/pad8-upload/xiaomi-pad8-woa/README.md
-          while IFS= read -r -d '' file; do
-            case "$file" in
-              xiaomi-pad8-woa-fixed.zip|.github/workflows/*) ;;
-              *) git rm -f -- "$file" ;;
-            esac
-          done < <(git ls-files -z)
-          cp -a /tmp/pad8-upload/xiaomi-pad8-woa/. .
-          # The run token may push source, but not workflow files.
-          find .github/workflows -type f ! -name 'install-and-test.yml' -delete
-          git rm -f xiaomi-pad8-woa-fixed.zip
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Replace repository with Xiaomi Pad 8 UEFI project"
-          git push origin HEAD:main
+          test -f README.md
+          test -f Platforms/XiaomiPad8Pkg/XiaomiPad8Pkg.dsc
+          test -x scripts/build.sh
+          test -x scripts/test_qemu.sh
 
       - name: Install build and test dependencies
         run: |
@@ -58,12 +38,9 @@ jobs:
         env:
           EDK2_REF: 6119b5bdf76878c892b8d3d7fd69160221845596
         run: |
-          git init edk2
-          cd edk2
-          git remote add origin https://github.com/tianocore/edk2
-          git fetch --depth 1 origin "$EDK2_REF"
-          git checkout FETCH_HEAD
-          git submodule update --init --depth 1 --jobs 8
+          git clone https://github.com/tianocore/edk2.git edk2
+          git -C edk2 checkout "$EDK2_REF"
+          git -C edk2 submodule update --init --depth 1 --jobs 8
 
       - name: Build BaseTools
         run: make -C edk2/BaseTools -j"$(nproc)"
@@ -80,6 +57,7 @@ jobs:
           import struct
           path = "edk2/Build/XiaomiPad8Pkg/RELEASE_GCC/FV/XIAOMI_PAD8.fd"
           data = open(path, "rb").read()
+          assert len(data) >= 0x3c, "firmware image is too small"
           _, code1, _, _ = struct.unpack_from("<IIQQ", data, 0)
           assert data[0x38:0x3c] == b"ARMd", "bad arm64 magic"
           assert code1 == 0x14001fff, "entry branch is not b 0x8000"
@@ -113,3 +91,4 @@ jobs:
             edk2/Build/XiaomiPad8Pkg/RELEASE_GCC/FV/XIAOMI_PAD8.fd
             edk2/Build/XiaomiPad8Pkg/DEBUG_GCC/FV/XIAOMI_PAD8.fd
             qemu.log
+          if-no-files-found: warn
