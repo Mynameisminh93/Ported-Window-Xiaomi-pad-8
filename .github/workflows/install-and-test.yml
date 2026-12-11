@@ -1,3 +1,4 @@
+# Temporary installer: expands the uploaded archive, replaces legacy repo files, and runs build/QEMU checks.
 name: install-project-and-test
 
 on:
