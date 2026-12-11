@@ -26,5 +26,8 @@
   DxeServicesTableLib
   MemoryAllocationLib
 
+[Protocols]
+  gEfiVariableArchProtocolGuid ## CONSUMES
+
 [Depex]
   gEfiVariableArchProtocolGuid
