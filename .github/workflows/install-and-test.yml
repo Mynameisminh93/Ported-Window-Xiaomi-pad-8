@@ -1,5 +1,6 @@
-# Temporary installer: expands the uploaded archive, replaces legacy repo files, and runs build/QEMU checks.
-# GITHUB_TOKEN cannot create or update files under .github/workflows, so this job leaves workflow files untouched.
+# Builds the Xiaomi Pad 8 UEFI tree and runs the QEMU smoke test.
+# If the upload zip is still present, unpack it first. GITHUB_TOKEN cannot
+# create or update files under .github/workflows, so those files are left as-is.
 name: install-project-and-test
 
 on:
@@ -7,6 +8,8 @@ on:
     paths:
       - 'xiaomi-pad8-woa-fixed.zip'
       - '.github/workflows/install-and-test.yml'
+      - 'Platforms/**'
+      - 'scripts/**'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +28,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ ! -f xiaomi-pad8-woa-fixed.zip ]; then
+            echo "Archive already unpacked; building the tree on main."
+            exit 0
+          fi
           mkdir -p /tmp/pad8-upload
           unzip -q xiaomi-pad8-woa-fixed.zip -d /tmp/pad8-upload
           test -f /tmp/pad8-upload/xiaomi-pad8-woa/README.md
