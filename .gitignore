@@ -1,0 +1,7 @@
+dumps/*
+!dumps/.gitkeep
+*.img
+*.bin
+*.aml
+Build/
+Platforms/XiaomiPad8Pkg/AcpiTables/DsdtAml.h

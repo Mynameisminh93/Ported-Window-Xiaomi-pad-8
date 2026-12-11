@@ -1,0 +1,38 @@
+## @file
+# Simple framebuffer GOP driver for the Xiaomi Pad 8.
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = XiaomiPad8GopDxe
+  FILE_GUID                      = b72d1190-40dd-479b-9402-516396056c1d
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = XiaomiPad8GopDxeEntry
+
+[Sources]
+  XiaomiPad8GopDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  XiaomiPad8Pkg/XiaomiPad8Pkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  DebugLib
+  MemoryAllocationLib
+  BaseMemoryLib
+
+[Protocols]
+  gEfiGraphicsOutputProtocolGuid
+
+[Pcd]
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735FbBase
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735FbStride
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735FbWidth
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735FbHeight
+
+[Depex]
+  TRUE

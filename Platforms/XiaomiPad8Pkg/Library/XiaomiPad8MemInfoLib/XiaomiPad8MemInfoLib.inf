@@ -1,0 +1,52 @@
+## @file
+# ArmVirtMemInfoLib instance for the Xiaomi Pad 8.
+#
+# DRAM comes from the device tree handed over by the Android bootloader
+# (PrePi parses it into PcdSystemMemoryBase/Size), so no DDR map is hardcoded.
+# Only the SoC peripheral window is described here, from PCDs.
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = XiaomiPad8MemInfoLib
+  FILE_GUID                      = 8e45d0c0-dc74-48af-a4af-1ee9856f6f07
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = ArmVirtMemInfoLib
+  CONSTRUCTOR                    = XiaomiPad8MemInfoLibConstructor
+
+[Sources]
+  XiaomiPad8MemInfoLib.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  ArmVirtPkg/ArmVirtPkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  MdePkg/MdePkg.dec
+  OvmfPkg/OvmfPkg.dec
+  XiaomiPad8Pkg/XiaomiPad8Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  HobLib
+  MemoryAllocationLib
+  FdtSerialPortAddressLib
+
+[Guids]
+  gArmVirtSystemMemorySizeGuid
+
+[Pcd]
+  gArmTokenSpaceGuid.PcdFvBaseAddress
+  gArmTokenSpaceGuid.PcdSystemMemoryBase
+  gArmTokenSpaceGuid.PcdSystemMemorySize
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735MmioBase
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735MmioSize
+  gUefiOvmfPkgTokenSpaceGuid.PcdDeviceTreeInitialBaseAddress
+
+[FixedPcd]
+  gArmTokenSpaceGuid.PcdFvSize
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735QemuTest

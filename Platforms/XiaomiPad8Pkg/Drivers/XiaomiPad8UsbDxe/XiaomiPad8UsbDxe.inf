@@ -1,0 +1,25 @@
+## @file
+# USB host controller driver stub (SM8735).
+##
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = XiaomiPad8UsbDxe
+  FILE_GUID                      = f53808f8-a482-43b8-bdf9-c8ba090d79ef
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 0.1
+  ENTRY_POINT                    = XiaomiPad8UsbDxeEntry
+
+[Sources]
+  XiaomiPad8UsbDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  XiaomiPad8Pkg/XiaomiPad8Pkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  DebugLib
+
+[Depex]
+  TRUE

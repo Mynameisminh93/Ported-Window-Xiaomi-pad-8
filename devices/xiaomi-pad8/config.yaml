@@ -1,0 +1,18 @@
+# Public-spec facts; TODO = unknown, fill from your own dumps.
+device:
+  name: Xiaomi Pad 8
+  codename: TODO
+  soc: Qualcomm Snapdragon 8s Gen 4 (SM8735)
+  gpu: Adreno 825
+  display: "11.2in 2136x3200"
+bootchain:
+  bootloader_unlocked: false
+  boot_header_version: TODO   # likely 4 (Android 16 GKI)
+memory_map:
+  dram: "from device tree at boot (not hardcoded)"
+  mmio_window: TODO           # PcdSm8735MmioBase/Size
+  framebuffer: TODO           # PcdSm8735FbBase/Stride/Width/Height
+peripherals:
+  uart: TODO
+  ufs: TODO
+  usb: TODO

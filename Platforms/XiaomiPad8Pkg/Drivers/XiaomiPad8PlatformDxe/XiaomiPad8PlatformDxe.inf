@@ -1,0 +1,31 @@
+## @file
+# SM8735 platform DXE.
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = XiaomiPad8PlatformDxe
+  FILE_GUID                      = 29166586-07c4-4ce6-acc6-3d106b468e98
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = XiaomiPad8PlatformDxeEntry
+
+[Sources]
+  XiaomiPad8PlatformDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  XiaomiPad8Pkg/XiaomiPad8Pkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  DebugLib
+  DxeServicesTableLib
+  MemoryAllocationLib
+
+
+[Depex]
+  TRUE

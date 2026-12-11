@@ -1,0 +1,28 @@
+## @file
+# Xiaomi Pad 8 (SM8735) platform package declarations.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  DEC_SPECIFICATION              = 0x00010005
+  PACKAGE_NAME                   = XiaomiPad8Pkg
+  PACKAGE_GUID                   = c230ef06-d5d8-4b44-ac5f-7a019b047071
+  PACKAGE_VERSION                = 0.1
+
+[Includes]
+  Include
+
+[Guids]
+  gXiaomiPad8TokenSpaceGuid      = { 0x5cedbd85, 0xe4d9, 0x4b90, { 0x9b, 0x97, 0xf8, 0xbf, 0xfb, 0xd3, 0x17, 0x46 } }
+
+[PcdsFixedAtBuild]
+  # All values are TODO and must come from your own dumps / device tree.
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735MmioBase    |0x0|UINT64|0x00000001
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735MmioSize    |0x0|UINT64|0x00000002
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735FbBase      |0x0|UINT64|0x00000003
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735FbStride    |0x0|UINT32|0x00000004
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735FbWidth     |0x0|UINT32|0x00000005
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735FbHeight    |0x0|UINT32|0x00000006
+  # TRUE only for the QEMU smoke-test build; maps the PL011 UART from the DT.
+  gXiaomiPad8TokenSpaceGuid.PcdSm8735QemuTest    |FALSE|BOOLEAN|0x00000007
