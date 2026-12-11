@@ -1,0 +1,105 @@
+name: install-project-and-test
+
+on:
+  push:
+    paths:
+      - 'xiaomi-pad8-woa-fixed.zip'
+      - '.github/workflows/install-and-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract project and replace old repository contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pad8-upload
+          unzip -q xiaomi-pad8-woa-fixed.zip -d /tmp/pad8-upload
+          test -f /tmp/pad8-upload/xiaomi-pad8-woa/README.md
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              xiaomi-pad8-woa-fixed.zip|.github/workflows/install-and-test.yml) ;;
+              *) git rm -f -- "$file" ;;
+            esac
+          done < <(git ls-files -z)
+          cp -a /tmp/pad8-upload/xiaomi-pad8-woa/. .
+          git rm -f xiaomi-pad8-woa-fixed.zip
+          git rm -f .github/workflows/install-and-test.yml
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Replace repository with Xiaomi Pad 8 UEFI project"
+          git push origin HEAD:main
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential uuid-dev python3 gcc-aarch64-linux-gnu acpica-tools qemu-system-arm
+
+      - name: Fetch pinned edk2 and submodules
+        env:
+          EDK2_REF: 6119b5bdf76878c892b8d3d7fd69160221845596
+        run: |
+          git init edk2
+          cd edk2
+          git remote add origin https://github.com/tianocore/edk2
+          git fetch --depth 1 origin "$EDK2_REF"
+          git checkout FETCH_HEAD
+          git submodule update --init --depth 1 --jobs 8
+
+      - name: Build BaseTools
+        run: make -C edk2/BaseTools -j"$(nproc)"
+
+      - name: Build RELEASE image
+        run: EDK2="$PWD/edk2" ./scripts/build.sh RELEASE
+
+      - name: Build DEBUG image for QEMU
+        run: EDK2="$PWD/edk2" QEMU_TEST=1 ./scripts/build.sh DEBUG
+
+      - name: Check arm64 Image header
+        run: |
+          python3 - <<'PY'
+          import struct
+          path = "edk2/Build/XiaomiPad8Pkg/RELEASE_GCC/FV/XIAOMI_PAD8.fd"
+          data = open(path, "rb").read()
+          _, code1, _, _ = struct.unpack_from("<IIQQ", data, 0)
+          assert data[0x38:0x3c] == b"ARMd", "bad arm64 magic"
+          assert code1 == 0x14001fff, "entry branch is not b 0x8000"
+          print("arm64 Image header OK:", len(data), "bytes")
+          PY
+
+      - name: QEMU smoke test
+        shell: bash
+        run: |
+          set +e
+          EDK2="$PWD/edk2" timeout 90 ./scripts/test_qemu.sh > qemu.log 2>&1
+          qemu_status=$?
+          set -e
+          if [ "$qemu_status" -ne 0 ] && [ "$qemu_status" -ne 124 ]; then
+            cat qemu.log
+            exit "$qemu_status"
+          fi
+          grep -aq "Found GIC v3 Distributor" qemu.log
+          grep -aq "Found GIC v3 Redistributor" qemu.log
+          grep -aq "Variable Arch Protocol present" qemu.log
+          ! grep -aq "Variable Arch Protocol not present" qemu.log
+          ! grep -aq "ArmVirtGicPlatformDxe.*LOAD_ERROR" qemu.log
+          grep -aq "system memory (from device tree)" qemu.log
+
+      - name: Upload firmware and QEMU log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pad8-uefi-test-output
+          path: |
+            edk2/Build/XiaomiPad8Pkg/RELEASE_GCC/FV/XIAOMI_PAD8.fd
+            edk2/Build/XiaomiPad8Pkg/DEBUG_GCC/FV/XIAOMI_PAD8.fd
+            qemu.log
