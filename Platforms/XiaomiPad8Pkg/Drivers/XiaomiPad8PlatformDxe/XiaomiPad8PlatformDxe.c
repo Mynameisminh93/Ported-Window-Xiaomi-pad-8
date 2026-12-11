@@ -24,9 +24,23 @@ XiaomiPad8PlatformDxeEntry (
   UINTN                            Count;
   UINTN                            Index;
   EFI_GCD_MEMORY_SPACE_DESCRIPTOR  *Map;
+  VOID                             *VariableArch;
   UINT64                           Total;
 
   DEBUG ((DEBUG_INFO, "XiaomiPad8PlatformDxe: %a\n", XIAOMI_PAD8_SOC_NAME));
+
+  // The smoke test requires this protocol to be installed before this driver
+  // runs. Depex enforces that; log the result either way.
+  Status = gBS->LocateProtocol (
+                  &gEfiVariableArchProtocolGuid,
+                  NULL,
+                  &VariableArch
+                  );
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "Variable Arch Protocol not present\n"));
+  } else {
+    DEBUG ((DEBUG_INFO, "Variable Arch Protocol present\n"));
+  }
 
   // DRAM is discovered from the bootloader's device tree by PrePi; report
   // what the GCD ended up with instead of any hardcoded value.

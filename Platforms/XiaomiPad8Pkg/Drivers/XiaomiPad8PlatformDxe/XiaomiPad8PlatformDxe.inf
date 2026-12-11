@@ -26,6 +26,5 @@
   DxeServicesTableLib
   MemoryAllocationLib
 
-
 [Depex]
-  TRUE
+  gEfiVariableArchProtocolGuid
