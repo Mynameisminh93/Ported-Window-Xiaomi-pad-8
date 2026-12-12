@@ -18,8 +18,6 @@ See [GitHub Actions](https://github.com/Mynameisminh93/Ported-Window-Xiaomi-pad-
 - QEMU results come from a generic virtual platform and say nothing about the real tablet.
 
 
-See [GitHub Actions](https://github.com/Mynameisminh93/Ported-Window-Xiaomi-pad-8/actions) for the run logs and artifacts.
-
 ## Not verified
 
 - Booting on a physical Xiaomi Pad 8.

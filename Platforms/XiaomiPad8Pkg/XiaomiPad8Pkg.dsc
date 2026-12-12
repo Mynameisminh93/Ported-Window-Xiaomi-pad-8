@@ -173,7 +173,6 @@
 
   gEfiMdeModulePkgTokenSpaceGuid.PcdBootManagerMenuFile|{ 0x21, 0xaa, 0x2c, 0x46, 0x14, 0x76, 0x03, 0x45, 0x83, 0x6e, 0x8a, 0xb6, 0xf4, 0x66, 0x23, 0x31 }
 
-  # Point to the MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenuApp.inf
   # Boot manager menu = MdeModulePkg/Application/UiApp (FILE_GUID 462CAA21-...),
   # the app this platform ships in its FV. The ArmVirt reference DSC sets this
   # PCD twice and the second value (BootManagerMenuApp) wins; we do not ship
