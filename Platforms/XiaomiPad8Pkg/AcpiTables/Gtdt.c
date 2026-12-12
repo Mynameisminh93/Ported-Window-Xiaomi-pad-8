@@ -1,6 +1,7 @@
 /** @file
   GTDT: architectural timer PPIs (GSIV = 16 + PPI number).
-  Values are the standard Arm ones used by Linux DTs on Snapdragon; verify.
+  PPI numbers come from the yupei device tree arm,armv8-timer node. Note the
+  hypervisor timer is PPI 12 on this SoC (GSIV 28), not the Arm default 26.
 
   @copyright
   SPDX-License-Identifier: BSD-2-Clause-Patent
@@ -15,13 +16,13 @@ EFI_ACPI_6_3_GENERIC_TIMER_DESCRIPTION_TABLE  Gtdt = {
                       sizeof (EFI_ACPI_6_3_GENERIC_TIMER_DESCRIPTION_TABLE),
                       EFI_ACPI_6_3_GENERIC_TIMER_DESCRIPTION_TABLE_REVISION),
   .CntControlBasePhysicalAddress = 0xFFFFFFFFFFFFFFFFULL,
-  .SecurePL1TimerGSIV      = 29,
+  .SecurePL1TimerGSIV      = XIAOMI_PAD8_TIMER_SECURE_GSIV,
   .SecurePL1TimerFlags     = PAD8_TIMER_FLAGS,
-  .NonSecurePL1TimerGSIV   = 30,
+  .NonSecurePL1TimerGSIV   = XIAOMI_PAD8_TIMER_NONSECURE_GSIV,
   .NonSecurePL1TimerFlags  = PAD8_TIMER_FLAGS,
-  .VirtualTimerGSIV        = 27,
+  .VirtualTimerGSIV        = XIAOMI_PAD8_TIMER_VIRTUAL_GSIV,
   .VirtualTimerFlags       = PAD8_TIMER_FLAGS,
-  .NonSecurePL2TimerGSIV   = 26,
+  .NonSecurePL2TimerGSIV   = XIAOMI_PAD8_TIMER_HYP_GSIV,
   .NonSecurePL2TimerFlags  = PAD8_TIMER_FLAGS,
   .CntReadBasePhysicalAddress = 0xFFFFFFFFFFFFFFFFULL,
   .PlatformTimerCount      = 0,
