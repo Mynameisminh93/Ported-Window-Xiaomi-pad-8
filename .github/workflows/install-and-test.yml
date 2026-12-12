@@ -75,14 +75,13 @@ jobs:
             cat qemu.log
             exit "$qemu_status"
           fi
-          grep -aq "Found GIC v3 Distributor" qemu.log
-          grep -aq "Found GIC v3 Redistributor" qemu.log
-          grep -aq "Variable Arch Protocol present" qemu.log
-          ! grep -aq "Variable Arch Protocol not present" qemu.log
-          # Firmware must reach the boot manager without any DEBUG assertion
-          ! grep -aq "ASSERT" qemu.log
-          grep -aq "Booting Boot Manager Menu" qemu.log
-          grep -aq "system memory (from device tree)" qemu.log
+          for pat in "Found GIC v3 Distributor" "Found GIC v3 Redistributor" "Variable Arch Protocol present" "Booting Boot Manager Menu" "system memory (from device tree)"; do
+            grep -aq "$pat" qemu.log || { echo "MISSING: $pat"; exit 1; }
+          done
+          for pat in "Variable Arch Protocol not present" "ASSERT"; do
+            if grep -aq "$pat" qemu.log; then echo "FOUND forbidden: $pat"; exit 1; fi
+          done
+          echo "all QEMU checks passed"
 
       - name: Upload firmware and QEMU log
         if: always()

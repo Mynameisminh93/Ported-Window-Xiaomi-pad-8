@@ -26,8 +26,8 @@ DefinitionBlock (
             {
                 Name (RBUF, ResourceTemplate ()
                 {
-                    Memory32Fixed (ReadWrite, 0x00000000, 0x00010000)
-                    Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x00000000 }
+                    Memory32Fixed (ReadWrite, 0x01D84000, 0x00003000)
+                    Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 297 }
                 })
                 Return (RBUF)
             }
@@ -43,7 +43,7 @@ DefinitionBlock (
             {
                 Name (RBUF, ResourceTemplate ()
                 {
-                    Memory32Fixed (ReadWrite, 0x00000000, 0x00100000)
+                    Memory32Fixed (ReadWrite, 0x0A600000, 0x00100000)
                     Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x00000000 }
                 })
                 Return (RBUF)
@@ -59,8 +59,8 @@ DefinitionBlock (
             {
                 Name (RBUF, ResourceTemplate ()
                 {
-                    Memory32Fixed (ReadWrite, 0x00000000, 0x00001000)
-                    Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 0x00000000 }
+                    Memory32Fixed (ReadWrite, 0x00A9C000, 0x00004000)
+                    Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 611 }
                 })
                 Return (RBUF)
             }
