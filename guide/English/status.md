@@ -7,8 +7,16 @@
 - ARM64 Image header validation passed.
 - The configured QEMU ARM virtual-platform smoke test passed.
 - The CI workflow uploaded RELEASE, DEBUG, and QEMU log artifacts.
+- In QEMU the DEBUG firmware reaches the UEFI Boot Manager Menu with no DEBUG assertion (boot-menu PCD fixed to match the shipped UiApp).
 
 See [GitHub Actions](https://github.com/Mynameisminh93/Ported-Window-Xiaomi-pad-8/actions) for the run logs and artifacts.
+
+## Known issues
+
+- `ArmVirtGicPlatformDxe` reports "start failed: 00000001" in the QEMU log, although the GIC is found and the GIC driver loads. Not yet investigated; it may be benign.
+- `XiaomiPad8GopDxe` reports "framebuffer not described yet" because the framebuffer PCDs are still TODO.
+- QEMU results come from a generic virtual platform and say nothing about the real tablet.
+
 
 ## Not verified
 

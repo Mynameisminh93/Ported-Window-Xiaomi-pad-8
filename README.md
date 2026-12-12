@@ -126,7 +126,7 @@ Thanks to the EDK2 project and the wider UEFI development community for the open
 
 ---
 
-**Project:** Ported-Window-Xiaomi-pad-8  
-**Target device:** Xiaomi Pad 8  
-**Architecture:** ARM64  
+**Project:** Ported-Window-Xiaomi-pad-8
+**Target device:** Xiaomi Pad 8
+**Architecture:** ARM64
 **Status:** Experimental — QEMU-tested; physical hardware untested
