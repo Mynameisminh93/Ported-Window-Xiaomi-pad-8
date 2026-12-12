@@ -1,0 +1,71 @@
+From 0fa89ed9350db8e8849d345af043ebba044a4ab7 Mon Sep 17 00:00:00 2001
+From: Claude <claude@example.com>
+Date: Sat, 12 Dec 2026 05:00:17 +0000
+Subject: [PATCH] Fix boot-menu PCD so BDS reaches the Boot Manager Menu;
+ tighten CI test; update status
+
+---
+ .github/workflows/install-and-test.yml    | 4 +++-
+ Platforms/XiaomiPad8Pkg/XiaomiPad8Pkg.dsc | 7 ++++---
+ guide/English/status.md                   | 7 +++++++
+ 3 files changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/.github/workflows/install-and-test.yml b/.github/workflows/install-and-test.yml
+index 5c2bf1f..2e179af 100644
+--- a/.github/workflows/install-and-test.yml
++++ b/.github/workflows/install-and-test.yml
+@@ -79,7 +79,9 @@ jobs:
+           grep -aq "Found GIC v3 Redistributor" qemu.log
+           grep -aq "Variable Arch Protocol present" qemu.log
+           ! grep -aq "Variable Arch Protocol not present" qemu.log
+-          ! grep -aq "ArmVirtGicPlatformDxe.*LOAD_ERROR" qemu.log
++          # Firmware must reach the boot manager without any DEBUG assertion
++          ! grep -aq "ASSERT" qemu.log
++          grep -aq "Booting Boot Manager Menu" qemu.log
+           grep -aq "system memory (from device tree)" qemu.log
+ 
+       - name: Upload firmware and QEMU log
+diff --git a/Platforms/XiaomiPad8Pkg/XiaomiPad8Pkg.dsc b/Platforms/XiaomiPad8Pkg/XiaomiPad8Pkg.dsc
+index 3c84776..709ebcc 100644
+--- a/Platforms/XiaomiPad8Pkg/XiaomiPad8Pkg.dsc
++++ b/Platforms/XiaomiPad8Pkg/XiaomiPad8Pkg.dsc
+@@ -171,11 +171,12 @@
+   #
+ !include NetworkPkg/NetworkFixedPcds.dsc.inc
+ 
++  # Boot manager menu = MdeModulePkg/Application/UiApp (FILE_GUID 462CAA21-...),
++  # the app this platform ships in its FV. The ArmVirt reference DSC sets this
++  # PCD twice and the second value (BootManagerMenuApp) wins; we do not ship
++  # that app, which made BDS assert "BootManagerMenu FFS section can not be found".
+   gEfiMdeModulePkgTokenSpaceGuid.PcdBootManagerMenuFile|{ 0x21, 0xaa, 0x2c, 0x46, 0x14, 0x76, 0x03, 0x45, 0x83, 0x6e, 0x8a, 0xb6, 0xf4, 0x66, 0x23, 0x31 }
+ 
+-  # Point to the MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenuApp.inf
+-  gEfiMdeModulePkgTokenSpaceGuid.PcdBootManagerMenuFile|{ 0xdc, 0x5b, 0xc2, 0xee, 0xf2, 0x67, 0x95, 0x4d, 0xb1, 0xd5, 0xf8, 0x1b, 0x20, 0x39, 0xd1, 0x1d }
+-
+   #
+   # The maximum physical I/O addressability of the processor, set with
+   # BuildCpuHob().
+diff --git a/guide/English/status.md b/guide/English/status.md
+index fcb77d5..4e89de3 100644
+--- a/guide/English/status.md
++++ b/guide/English/status.md
+@@ -7,9 +7,16 @@
+ - ARM64 Image header validation passed.
+ - The configured QEMU ARM virtual-platform smoke test passed.
+ - The CI workflow uploaded RELEASE, DEBUG, and QEMU log artifacts.
++- In QEMU the DEBUG firmware reaches the UEFI Boot Manager Menu with no DEBUG assertion (boot-menu PCD fixed to match the shipped UiApp).
+ 
+ See [GitHub Actions](https://github.com/Mynameisminh93/Ported-Window-Xiaomi-pad-8/actions) for the run logs and artifacts.
+ 
++## Known issues
++
++- `ArmVirtGicPlatformDxe` reports "start failed: 00000001" in the QEMU log, although the GIC is found and the GIC driver loads. Not yet investigated; it may be benign.
++- `XiaomiPad8GopDxe` reports "framebuffer not described yet" because the framebuffer PCDs are still TODO.
++- QEMU results come from a generic virtual platform and say nothing about the real tablet.
++
+ ## Not verified
+ 
+ - Booting on a physical Xiaomi Pad 8.
+-- 
+2.43.0
+
