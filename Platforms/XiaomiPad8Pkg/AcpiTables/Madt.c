@@ -1,6 +1,6 @@
 /** @file
   MADT: GICv3 distributor + redistributor region + one GICC per core.
-  All base addresses and MPIDRs are TODO (take them from the device tree).
+  GIC and MPIDR values come from Xiaomi's yupei device tree (see XiaomiPad8.h).
 
   @copyright
   SPDX-License-Identifier: BSD-2-Clause-Patent
@@ -11,7 +11,7 @@
     .Type = EFI_ACPI_6_3_GIC, .Length = sizeof (EFI_ACPI_6_3_GIC_STRUCTURE), \
     .CPUInterfaceNumber = (Id), .AcpiProcessorUid = (Id),             \
     .Flags = EFI_ACPI_6_3_GIC_ENABLED,                                \
-    .MPIDR = (Id) /* TODO: real MPIDR from DT "reg" of each cpu node */ \
+    .MPIDR = XIAOMI_PAD8_CPU_MPIDR (Id) /* DT: cpu@(Id*0x100) */ \
   }
 
 PAD8_MADT  Madt = {
@@ -33,6 +33,12 @@ PAD8_MADT  Madt = {
     .Length = sizeof (EFI_ACPI_6_3_GICR_STRUCTURE),
     .DiscoveryRangeBaseAddress = XIAOMI_PAD8_GIC_REDIST_BASE,
     .DiscoveryRangeLength = (UINT32)XIAOMI_PAD8_GIC_REDIST_SIZE
+  },
+  .Its = {
+    .Type = EFI_ACPI_6_3_GIC_ITS,
+    .Length = sizeof (EFI_ACPI_6_3_GIC_ITS_STRUCTURE),
+    .GicItsId = 0,
+    .PhysicalBaseAddress = XIAOMI_PAD8_GIC_ITS_BASE
   },
   .Gicc = {
     PAD8_GICC (0), PAD8_GICC (1), PAD8_GICC (2), PAD8_GICC (3),
