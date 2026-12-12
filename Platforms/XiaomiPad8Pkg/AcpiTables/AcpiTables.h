@@ -19,6 +19,7 @@ typedef struct {
   EFI_ACPI_6_3_MULTIPLE_APIC_DESCRIPTION_TABLE_HEADER  Header;
   EFI_ACPI_6_3_GIC_DISTRIBUTOR_STRUCTURE               Gicd;
   EFI_ACPI_6_3_GICR_STRUCTURE                          Gicr;
+  EFI_ACPI_6_3_GIC_ITS_STRUCTURE                       Its;
   EFI_ACPI_6_3_GIC_STRUCTURE                           Gicc[XIAOMI_PAD8_CPU_COUNT];
 } PAD8_MADT;
 
