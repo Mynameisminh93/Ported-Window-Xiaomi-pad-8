@@ -1,18 +1,38 @@
-# Public-spec facts; TODO = unknown, fill from your own dumps.
+# Xiaomi Pad 8 (codename yupei, model 25097RP43G) - SoC SM8735 ("tuna").
+# Values tagged DT come from Xiaomi's published device tree:
+#   https://github.com/MiCode/kernel_devicetree  branch yupei-w-oss  commit ef2f7d0
+#   (qcom/tuna.dtsi, tuna-qupv3.dtsi, tuna-usb.dtsi). Read from source, NOT
+#   verified on hardware. TODO = still unknown.
 device:
   name: Xiaomi Pad 8
-  codename: TODO
-  soc: Qualcomm Snapdragon 8s Gen 4 (SM8735)
+  codename: yupei
+  model: 25097RP43G
+  soc: Qualcomm Snapdragon 8s Gen 4 (SM8735, DT name "tuna")
   gpu: Adreno 825
   display: "11.2in 2136x3200"
 bootchain:
   bootloader_unlocked: false
-  boot_header_version: TODO   # likely 4 (Android 16 GKI)
-memory_map:
-  dram: "from device tree at boot (not hardcoded)"
-  mmio_window: TODO           # PcdSm8735MmioBase/Size
-  framebuffer: TODO           # PcdSm8735FbBase/Stride/Width/Height
+  boot_header_version: TODO   # likely 4 (Android 16 GKI); check stock boot.img
+interrupt_controller:        # DT
+  type: GICv3
+  gicd: {base: 0x17100000, size: 0x10000}
+  gicr: {base: 0x17180000, size: 0x200000, stride: 0x40000, cores: 8}
+  its:  {base: 0x17140000, size: 0x20000}
+timer:                       # DT (GIC PPI numbers; GSIV = 16 + PPI)
+  secure_ppi: 13
+  nonsecure_ppi: 14
+  virtual_ppi: 11
+  hyp_ppi: 12
+  frequency_hz: 19200000
+cpus:                        # DT
+  count: 8
+  mpidr: "Aff1 = 0..7 (reg 0x0, 0x100, ... 0x700)"
+  enable_method: psci
 peripherals:
-  uart: TODO
-  ufs: TODO
-  usb: TODO
+  uart:  {name: qupv3_se7 geni debug uart (serial0, 115200n8), base: 0xA9C000, size: 0x4000, spi: 579}
+  ufs:   {base: 0x1D84000, size: 0x3000, spi: 265}
+  usb:   {name: dwc3 / ssusb, base: 0xA600000, size: 0x100000, irq: TODO}
+memory_map:
+  dram: "filled in by the bootloader into the DT memory node; not static in the DT"
+  mmio_window: "SoC ranges = <0 0 0 0xffffffff> in the DT; the firmware maps only the pages it uses"
+  framebuffer: TODO          # set up by the bootloader; no static node in the DT
