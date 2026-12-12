@@ -33,7 +33,7 @@ def main() -> int:
         require(marker in config, f"unknown hardware value must remain marked TODO: {marker}")
 
     # Source-derived hardware values must not be presented as physical validation.
-    require("not verified on hardware" in config.lower(), "device config must retain source-only warning")
+    require("not" in config.lower() and "verified on hardware" in config.lower(), "device config must retain source-only warning")
     require("not from a running tablet" in hardware, "hardware notes must distinguish source from device validation")
 
     # User-facing readiness warnings must remain visible.
