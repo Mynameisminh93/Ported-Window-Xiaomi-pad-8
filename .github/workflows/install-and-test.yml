@@ -79,7 +79,9 @@ jobs:
           grep -aq "Found GIC v3 Redistributor" qemu.log
           grep -aq "Variable Arch Protocol present" qemu.log
           ! grep -aq "Variable Arch Protocol not present" qemu.log
-          ! grep -aq "ArmVirtGicPlatformDxe.*LOAD_ERROR" qemu.log
+          # Firmware must reach the boot manager without any DEBUG assertion
+          ! grep -aq "ASSERT" qemu.log
+          grep -aq "Booting Boot Manager Menu" qemu.log
           grep -aq "system memory (from device tree)" qemu.log
 
       - name: Upload firmware and QEMU log
