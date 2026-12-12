@@ -5,9 +5,12 @@ name: Xiaomi Pad 8 UEFI CI
 on:
   push:
     paths:
+      - 'README.md'
+      - 'guide/**'
       - 'Platforms/**'
       - 'scripts/**'
       - 'devices/**'
+      - 'tests/**'
       - '.github/workflows/install-and-test.yml'
   workflow_dispatch:
 
@@ -28,6 +31,9 @@ jobs:
           test -f Platforms/XiaomiPad8Pkg/XiaomiPad8Pkg.dsc
           test -x scripts/build.sh
           test -x scripts/test_qemu.sh
+
+      - name: Check repository safety and completeness contracts
+        run: python3 scripts/check_project_contracts.py
 
       - name: Install build and test dependencies
         run: |
