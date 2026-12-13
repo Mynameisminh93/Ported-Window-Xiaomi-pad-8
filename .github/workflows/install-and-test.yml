@@ -12,6 +12,15 @@ on:
       - 'devices/**'
       - 'tests/**'
       - '.github/workflows/install-and-test.yml'
+  pull_request:
+    paths:
+      - 'README.md'
+      - 'guide/**'
+      - 'Platforms/**'
+      - 'scripts/**'
+      - 'devices/**'
+      - 'tests/**'
+      - '.github/workflows/install-and-test.yml'
   workflow_dispatch:
 
 permissions:
@@ -36,7 +45,7 @@ jobs:
         run: python3 scripts/check_project_contracts.py
 
       - name: Test offline Windows image integrity verifier
-        run: PYTHONPATH=scripts python3 -m unittest discover -s tests -p 'test_verify_image.py' -v
+        run: PYTHONPATH=scripts python3 -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Install build and test dependencies
         run: |
@@ -72,6 +81,10 @@ jobs:
           assert code1 == 0x14001fff, "entry branch is not b 0x8000"
           print("arm64 Image header OK:", len(data), "bytes")
           PY
+
+      - name: Validate RELEASE and DEBUG firmware headers
+        run: |
+          python3 scripts/check_firmware_artifacts.py edk2/Build/XiaomiPad8Pkg/RELEASE_GCC/FV/XIAOMI_PAD8.fd edk2/Build/XiaomiPad8Pkg/DEBUG_GCC/FV/XIAOMI_PAD8.fd
 
       - name: QEMU smoke test
         shell: bash
