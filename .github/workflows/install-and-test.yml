@@ -12,6 +12,15 @@ on:
       - 'devices/**'
       - 'tests/**'
       - '.github/workflows/install-and-test.yml'
+  pull_request:
+    paths:
+      - 'README.md'
+      - 'guide/**'
+      - 'Platforms/**'
+      - 'scripts/**'
+      - 'devices/**'
+      - 'tests/**'
+      - '.github/workflows/install-and-test.yml'
   workflow_dispatch:
 
 permissions:
