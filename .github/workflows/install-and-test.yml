@@ -35,6 +35,9 @@ jobs:
       - name: Check repository safety and completeness contracts
         run: python3 scripts/check_project_contracts.py
 
+      - name: Test offline Windows image integrity verifier
+        run: PYTHONPATH=scripts python3 -m unittest discover -s tests -p 'test_verify_image.py' -v
+
       - name: Install build and test dependencies
         run: |
           sudo apt-get update
